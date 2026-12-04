@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+Thumbs.db
+# original handoff bundle; its contents are already unpacked in this folder
+files.zip
+# Personal notes and mockups stay on this PC only (the GitHub repo is public)
+CLAUDE.md
+SPEC.md
+design/
+.claude/

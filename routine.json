@@ -1,0 +1,494 @@
+{
+  "schema": "gym-app routine v1",
+  "note": "Starting data from the original Routine.xlsx. lastSession = numbers from the last time each exercise was done; use them only as ghost placeholders until real history exists. Weights are in kg (preacher curl was entered as 80 lb and converted).",
+  "weightUnit": "kg",
+  "setsPerExercise": 2,
+  "cycleOrder": [
+    "upper-1",
+    "lower-1",
+    "upper-2",
+    "lower-2"
+  ],
+  "exercises": [
+    {
+      "id": "incline-db-press",
+      "name": "Incline DB press",
+      "archived": false
+    },
+    {
+      "id": "t-bar",
+      "name": "T-bar",
+      "archived": false
+    },
+    {
+      "id": "chest-press",
+      "name": "Chest press",
+      "archived": false
+    },
+    {
+      "id": "cable-row",
+      "name": "Cable row",
+      "archived": false
+    },
+    {
+      "id": "shoulder-press",
+      "name": "Shoulder press",
+      "archived": false
+    },
+    {
+      "id": "lateral-raises",
+      "name": "Lateral raises",
+      "archived": false
+    },
+    {
+      "id": "squat",
+      "name": "Squat",
+      "archived": false
+    },
+    {
+      "id": "ham-curl",
+      "name": "Ham curl",
+      "archived": false
+    },
+    {
+      "id": "abductors",
+      "name": "Abductors",
+      "archived": false
+    },
+    {
+      "id": "single-leg-extension",
+      "name": "Single leg extension",
+      "archived": false,
+      "perSide": true
+    },
+    {
+      "id": "calf-raises",
+      "name": "Calf raises",
+      "archived": false
+    },
+    {
+      "id": "crunches",
+      "name": "Crunches",
+      "archived": false
+    },
+    {
+      "id": "weighted-pull-ups",
+      "name": "Weighted pull-ups",
+      "archived": false,
+      "loadType": "added_weight"
+    },
+    {
+      "id": "chest-flies",
+      "name": "Chest flies",
+      "archived": false
+    },
+    {
+      "id": "rear-delt",
+      "name": "Rear delt",
+      "archived": false
+    },
+    {
+      "id": "unilateral-tricep-extension",
+      "name": "Unilateral tricep extension",
+      "archived": false,
+      "perSide": true
+    },
+    {
+      "id": "preacher-curl",
+      "name": "Preacher curl",
+      "archived": false
+    },
+    {
+      "id": "overhead-extension",
+      "name": "Overhead extension",
+      "archived": false
+    },
+    {
+      "id": "spider-curl",
+      "name": "Spider curl",
+      "archived": false
+    },
+    {
+      "id": "sldl",
+      "name": "SLDL",
+      "archived": false
+    },
+    {
+      "id": "hyperextensions",
+      "name": "Hyperextensions",
+      "archived": false
+    }
+  ],
+  "routines": [
+    {
+      "id": "upper-1",
+      "name": "Upper 1",
+      "label": "U1",
+      "exercises": [
+        {
+          "exerciseId": "incline-db-press",
+          "lastSession": [
+            {
+              "reps": 5,
+              "weightKg": 40.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 38.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "t-bar",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 60.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 60.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "chest-press",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 90.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 85.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "cable-row",
+          "lastSession": [
+            {
+              "reps": 6,
+              "weightKg": 70.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 70.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "shoulder-press",
+          "lastSession": [
+            {
+              "reps": 6,
+              "weightKg": 65.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 60.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "lateral-raises",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 45.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 45.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lower-1",
+      "name": "Lower 1",
+      "label": "L1",
+      "exercises": [
+        {
+          "exerciseId": "squat",
+          "lastSession": [
+            {
+              "reps": 5,
+              "weightKg": 110.0
+            },
+            {
+              "reps": 5,
+              "weightKg": 105.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "ham-curl",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 60.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 60.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "abductors",
+          "lastSession": [
+            {
+              "reps": 13,
+              "weightKg": 70.0
+            },
+            {
+              "reps": 10,
+              "weightKg": 70.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "single-leg-extension",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 70.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 70.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "calf-raises",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 120.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 120.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "crunches",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 45.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 45.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upper-2",
+      "name": "Upper 2",
+      "label": "U2",
+      "exercises": [
+        {
+          "exerciseId": "incline-db-press",
+          "lastSession": [
+            {
+              "reps": 5,
+              "weightKg": 40.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 38.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "weighted-pull-ups",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 25.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 25.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "chest-flies",
+          "lastSession": [
+            {
+              "reps": 7,
+              "weightKg": 75.0
+            },
+            {
+              "reps": 5,
+              "weightKg": 75.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "rear-delt",
+          "lastSession": [
+            {
+              "reps": 6,
+              "weightKg": 35.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 30.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "unilateral-tricep-extension",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 20.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 20.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "preacher-curl",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 36.2873896,
+              "enteredValue": 80.0,
+              "enteredUnit": "lb"
+            },
+            {
+              "reps": 8,
+              "weightKg": 36.2873896,
+              "enteredValue": 80.0,
+              "enteredUnit": "lb"
+            }
+          ]
+        },
+        {
+          "exerciseId": "overhead-extension",
+          "lastSession": [
+            {
+              "reps": 6,
+              "weightKg": 20.0
+            },
+            {
+              "reps": 8,
+              "weightKg": 17.5
+            }
+          ]
+        },
+        {
+          "exerciseId": "spider-curl",
+          "lastSession": [
+            {
+              "reps": 5,
+              "weightKg": 16.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 14.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lower-2",
+      "name": "Lower 2",
+      "label": "L2",
+      "exercises": [
+        {
+          "exerciseId": "sldl",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 120.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 120.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "single-leg-extension",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 70.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 70.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "ham-curl",
+          "lastSession": [
+            {
+              "reps": 8,
+              "weightKg": 60.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 60.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "abductors",
+          "lastSession": [
+            {
+              "reps": 14,
+              "weightKg": 70.0
+            },
+            {
+              "reps": 11,
+              "weightKg": 70.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "crunches",
+          "lastSession": [
+            {
+              "reps": 7,
+              "weightKg": 45.0
+            },
+            {
+              "reps": 6,
+              "weightKg": 45.0
+            }
+          ]
+        },
+        {
+          "exerciseId": "hyperextensions",
+          "lastSession": [
+            {
+              "reps": 9,
+              "weightKg": 30.0
+            },
+            {
+              "reps": 7,
+              "weightKg": 30.0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
