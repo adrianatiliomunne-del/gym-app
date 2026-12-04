@@ -370,6 +370,8 @@ button { cursor: pointer; }
 }
 .data-export-title { margin: 0; font-size: 17px; font-weight: 700; }
 .btn-secondary:disabled { opacity: 0.45; cursor: default; }
+.backup-age { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.backup-age.stale { color: var(--accent-text); } /* small orange text uses #C2410C (SPEC §3) */
 .restore-btn { align-self: center; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Bottom sheet ---------- */

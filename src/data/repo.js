@@ -276,6 +276,14 @@ export async function exportAll(db) {
   return out;
 }
 
+/** When a JSON backup was last downloaded (ISO string) or null. Excel files don't count: they can't be restored. */
+export async function getLastBackup(db) {
+  return (await db.get('meta', 'lastBackupAt'))?.value ?? null;
+}
+export async function markBackedUp(db, when = new Date()) {
+  await db.put('meta', { key: 'lastBackupAt', value: when.toISOString() });
+}
+
 /**
  * Check a parsed backup file before restoring it. Never throws.
  * Returns {ok: true, summary: {sessions, sets, exportedAt}} or {ok: false, error: 'why, in plain words'}.

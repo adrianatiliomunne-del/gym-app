@@ -1,5 +1,8 @@
-import { useRef, useState } from 'react';
-import { checkBackup, exportAll, getExercises, getRoutines, getWorkoutHistory, restoreAll } from '../data/repo.js';
+import { useEffect, useRef, useState } from 'react';
+import {
+  checkBackup, exportAll, getExercises, getLastBackup, getRoutines, getWorkoutHistory, markBackedUp, restoreAll,
+} from '../data/repo.js';
+import { backupAge } from '../lib/backupAge.js';
 import { saveBlob } from '../lib/download.js';
 import { toISODate } from '../lib/cycle.js';
 
@@ -19,6 +22,13 @@ export default function DataExport({ db, onRestored }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const fileInput = useRef(null);
+  const [lastBackup, setLastBackup] = useState(undefined); // undefined = still loading
+
+  useEffect(() => {
+    let live = true;
+    getLastBackup(db).then((v) => live && setLastBackup(v)).catch(() => live && setLastBackup(null));
+    return () => { live = false; };
+  }, [db]);
 
   const run = (what, fn) => async (...args) => {
     setBusy(what);
@@ -53,6 +63,9 @@ export default function DataExport({ db, onRestored }) {
   const json = run('json', async () => {
     const dump = await exportAll(db);
     saveBlob(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' }), `gym-backup-${toISODate()}.json`);
+    const now = new Date();
+    await markBackedUp(db, now);
+    setLastBackup(now.toISOString());
   });
 
   const restore = run('restore', async (file) => {
@@ -85,6 +98,14 @@ export default function DataExport({ db, onRestored }) {
     <div className="data-export">
       <h2 className="data-export-title">Your data</h2>
       <p className="footnote">Excel: every set, plus top set and Est. 1RM per session. Backup: everything, to restore later.</p>
+      {lastBackup !== undefined && (() => {
+        const age = backupAge(lastBackup);
+        return (
+          <p className={`backup-age${age.stale ? ' stale' : ''}`}>
+            {age.label}{age.stale ? ' · your workouts are only on this device, so download one' : ''}
+          </p>
+        );
+      })()}
       <button type="button" className="btn-secondary" onClick={() => excel()} disabled={busy !== null}>
         {busy === 'excel' ? 'Preparing…' : 'Download Excel (.xlsx)'}
       </button>

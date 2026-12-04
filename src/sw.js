@@ -28,7 +28,9 @@ self.addEventListener('fetch', (event) => {
   // sw.js (the browser checks it on each open) and show up on the next launch.
   // Look up by address only: module scripts are requested with an Origin header, and a
   // "Vary: Origin" response header would otherwise make the saved copy never match.
-  const lookup = req.mode === 'navigate'
+  // Page visits get the app; a direct visit to a file (an icon, the manifest) gets that file.
+  const isAppPage = req.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(new URL(req.url).pathname);
+  const lookup = isAppPage
     ? caches.match('./index.html', { ignoreSearch: true, ignoreVary: true })
     : caches.match(req.url, { ignoreVary: true });
   event.respondWith(lookup.then((hit) => hit || fetch(req)));
