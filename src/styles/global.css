@@ -370,6 +370,7 @@ button { cursor: pointer; }
 }
 .data-export-title { margin: 0; font-size: 17px; font-weight: 700; }
 .btn-secondary:disabled { opacity: 0.45; cursor: default; }
+.restore-btn { align-self: center; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Bottom sheet ---------- */
 .sheet-backdrop {

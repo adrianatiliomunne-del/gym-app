@@ -3,7 +3,7 @@ import routineJson from '../../routine.json';
 import { openGymDB } from './db.js';
 import { buildSeed, seedIfEmpty } from './seed.js';
 import {
-  addExercise, deleteSession, exportAll, getExerciseHistory, getGhostSets, getRoutine, getRoutineForDraft, getRoutinesInOrder, getWorkoutHistory,
+  addExercise, checkBackup, deleteSession, exportAll, restoreAll, getExerciseHistory, getGhostSets, getRoutine, getRoutineForDraft, getRoutinesInOrder, getWorkoutHistory,
   getSessionsInRange, loadDraft, saveDraft, saveSession, setExerciseUnit,
 } from './repo.js';
 import { toStoredWeight } from '../lib/units.js';
@@ -282,5 +282,68 @@ describe('history and export', () => {
     expect(dump.sessions).toHaveLength(1);
     expect(dump.sets).toHaveLength(1);
     expect(dump.meta.find((m) => m.key === 'cycleOrder').value).toEqual(['upper-1', 'lower-1', 'upper-2', 'lower-2']);
+  });
+});
+
+describe('restore from backup', () => {
+  // A backup as it travels: JSON text, so dates/numbers go through the same round trip as a real file.
+  const asFile = async (db) => JSON.parse(JSON.stringify(await exportAll(db)));
+
+  it('a backup restored into another phone gives back exactly the same data', async () => {
+    const a = await freshDB();
+    await saveSession(a, { date: '2026-12-01', routineId: 'upper-2', type: 'cycle', sets: [set('preacher-curl', 1, 80, 10, 'lb')] });
+    await saveSession(a, {
+      date: '2026-12-04', routineId: 'upper-1', type: 'cycle', sets: [set('chest-press', 1, 90, 8)],
+      swaps: [{ originalExerciseId: 't-bar', substituteExerciseId: 'chest-press' }],
+    });
+    await addExercise(a, { name: 'Cable fly' });
+    await setExerciseUnit(a, 'squat', 'lb');
+    const file = await asFile(a);
+
+    const b = await freshDB();
+    await saveSession(b, { date: '2026-11-20', routineId: 'lower-1', type: 'cycle', sets: [set('squat', 1, 100, 5)] }); // replaced
+    expect(await restoreAll(b, file)).toEqual({ sessions: 2, sets: 2, exportedAt: file.exportedAt });
+
+    const after = await asFile(b);
+    for (const name of ['exercises', 'routines', 'sessions', 'sets', 'swaps', 'meta']) {
+      const byKey = (x, y) => String(x.id ?? x.key).localeCompare(String(y.id ?? y.key));
+      expect(after[name].sort(byKey)).toEqual(file[name].sort(byKey));
+    }
+    const [curl] = (await getExerciseHistory(b, 'preacher-curl'))[0].sets;
+    expect(curl.weightKg).toBe(80 * 0.45359237); // full precision survives the file
+    expect(curl).toMatchObject({ enteredValue: 80, enteredUnit: 'lb' });
+  });
+
+  it('refuses files that are not a good backup, and changes nothing', async () => {
+    const db = await freshDB();
+    await saveSession(db, { date: '2026-12-04', routineId: 'upper-1', type: 'cycle', sets: [set('t-bar', 1, 60, 8)] });
+    const good = await asFile(db);
+    const before = await asFile(db);
+
+    const cases = [
+      [null, "isn't a backup"],
+      [{ hello: 1 }, "isn't a backup"],
+      [{ ...good, dbVersion: 99 }, 'newer version'],
+      [{ ...good, sets: undefined }, 'missing sets'],
+      [{ ...good, sets: [...good.sets, { ...good.sets[0], id: 'x', reps: 0 }] }, 'sets'],
+      [{ ...good, sets: [{ ...good.sets[0], sessionId: 'nope' }] }, 'sets'],
+      [{ ...good, sessions: [{ ...good.sessions[0], date: '4/12/2026' }] }, 'workouts'],
+      [{ ...good, meta: good.meta.filter((m) => m.key !== 'seed') }, 'settings'],
+    ];
+    for (const [dump, why] of cases) {
+      const check = checkBackup(dump);
+      expect(check.ok).toBe(false);
+      expect(check.error).toContain(why);
+      await expect(restoreAll(db, dump)).rejects.toThrow();
+    }
+    const now = await asFile(db);
+    expect({ ...now, exportedAt: 0 }).toEqual({ ...before, exportedAt: 0 });
+  });
+
+  it('summarises a good backup before restoring', async () => {
+    const db = await freshDB();
+    await saveSession(db, { date: '2026-12-04', routineId: 'upper-1', type: 'cycle', sets: [set('t-bar', 1, 60, 8), set('t-bar', 2, 60, 7)] });
+    const check = checkBackup(await asFile(db));
+    expect(check).toMatchObject({ ok: true, summary: { sessions: 1, sets: 2 } });
   });
 });

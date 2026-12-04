@@ -1,5 +1,5 @@
 // Read/write functions the screens use. Every function takes the open db as first argument.
-import { STORES } from './db.js';
+import { DB_VERSION, STORES } from './db.js';
 import { compareSessions } from '../lib/cycle.js';
 import { extraRoutine } from '../lib/draft.js';
 
@@ -269,9 +269,58 @@ function pick(s) {
   };
 }
 
-/** Full JSON backup of every store (hard rule 7). The export screen comes in build step 7. */
+/** Full JSON backup of every store (hard rule 7). Downloaded from Progress → Your data. */
 export async function exportAll(db) {
   const out = { app: 'gym-app', dbVersion: db.version, exportedAt: new Date().toISOString() };
   for (const name of STORES) out[name] = await db.getAll(name);
   return out;
+}
+
+/**
+ * Check a parsed backup file before restoring it. Never throws.
+ * Returns {ok: true, summary: {sessions, sets, exportedAt}} or {ok: false, error: 'why, in plain words'}.
+ */
+export function checkBackup(dump) {
+  const fail = (error) => ({ ok: false, error });
+  if (!dump || typeof dump !== 'object' || dump.app !== 'gym-app') return fail("This isn't a backup from this app.");
+  if (!Number.isInteger(dump.dbVersion) || dump.dbVersion < 1) return fail('The backup file is damaged (no version).');
+  // A backup from a newer app version may hold data this version doesn't understand.
+  if (dump.dbVersion > DB_VERSION) return fail('This backup is from a newer version of the app. Open the app online to update it, then try again.');
+  for (const name of STORES) if (!Array.isArray(dump[name])) return fail(`The backup file is damaged (missing ${name}).`);
+
+  const str = (v) => typeof v === 'string' && v.length > 0;
+  const bad = (name, ok) => dump[name].some((r) => !r || typeof r !== 'object' || !ok(r));
+  if (dump.exercises.length === 0 || bad('exercises', (r) => str(r.id) && str(r.name))) return fail('The backup file is damaged (exercises).');
+  if (bad('routines', (r) => str(r.id) && Array.isArray(r.exercises))) return fail('The backup file is damaged (routines).');
+  if (bad('sessions', (r) => str(r.id) && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && (r.type === 'cycle' || r.type === 'extra'))) {
+    return fail('The backup file is damaged (workouts).');
+  }
+  const sessionIds = new Set(dump.sessions.map((s) => s.id));
+  if (bad('sets', (r) => str(r.id) && sessionIds.has(r.sessionId) && str(r.exerciseId) && isCompleteSet(r) && Number.isInteger(r.setNumber))) {
+    return fail('The backup file is damaged (sets).');
+  }
+  if (bad('swaps', (r) => str(r.id) && sessionIds.has(r.sessionId))) return fail('The backup file is damaged (swaps).');
+  if (bad('meta', (r) => str(r.key))) return fail('The backup file is damaged (settings).');
+  // Without the seed marker the app would import routine.json again on next start.
+  if (!dump.meta.some((m) => m.key === 'seed')) return fail('The backup file is damaged (settings).');
+
+  return { ok: true, summary: { sessions: dump.sessions.length, sets: dump.sets.length, exportedAt: dump.exportedAt ?? null } };
+}
+
+/**
+ * Replace ALL data with a backup, in one transaction: either everything is replaced or nothing
+ * changes. The screen asks first (hard rule 7). Throws if the backup fails checkBackup.
+ */
+export async function restoreAll(db, dump) {
+  const check = checkBackup(dump);
+  if (!check.ok) throw new Error(check.error);
+  const tx = db.transaction(STORES, 'readwrite');
+  const writes = [];
+  for (const name of STORES) {
+    const store = tx.objectStore(name);
+    writes.push(store.clear());
+    for (const record of dump[name]) writes.push(store.put(record));
+  }
+  await Promise.all([...writes, tx.done]); // any failed write aborts the whole transaction
+  return check.summary;
 }

@@ -1,23 +1,32 @@
-import { useState } from 'react';
-import { exportAll, getExercises, getRoutines, getWorkoutHistory } from '../data/repo.js';
+import { useRef, useState } from 'react';
+import { checkBackup, exportAll, getExercises, getRoutines, getWorkoutHistory, restoreAll } from '../data/repo.js';
 import { saveBlob } from '../lib/download.js';
 import { toISODate } from '../lib/cycle.js';
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const savedOn = (iso) => {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime())
+    ? ` (saved ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})`
+    : '';
+};
+
 /**
- * "Your data" (bottom of Progress): download everything as Excel (.xlsx) to look at,
- * or as a full JSON backup (hard rule 7: never lose data).
+ * "Your data" (bottom of Progress): download everything as Excel (.xlsx) to look at, download a
+ * full JSON backup, or restore one (hard rule 7: never lose data; always asks before replacing).
  */
-export default function DataExport({ db }) {
+export default function DataExport({ db, onRestored }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
+  const fileInput = useRef(null);
 
-  const run = (what, fn) => async () => {
+  const run = (what, fn) => async (...args) => {
     setBusy(what);
     setError(null);
     try {
-      await fn();
+      await fn(...args);
     } catch (e) {
-      setError(e.message || String(e));
+      setError(`${what === 'restore' ? 'Restore' : 'Download'} failed: ${e.message || String(e)}`);
     } finally {
       setBusy(null);
     }
@@ -46,17 +55,47 @@ export default function DataExport({ db }) {
     saveBlob(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' }), `gym-backup-${toISODate()}.json`);
   });
 
+  const restore = run('restore', async (file) => {
+    let dump;
+    try {
+      dump = JSON.parse(await file.text());
+    } catch {
+      throw new Error("this isn't a backup file from this app.");
+    }
+    const check = checkBackup(dump);
+    if (!check.ok) throw new Error(check.error);
+    const current = await db.count('sessions');
+    const { sessions, sets } = check.summary;
+    const message = [
+      `Replace your ${plural(current, 'workout')} with the backup's ${plural(sessions, 'workout')} and ${plural(sets, 'set')}${savedOn(check.summary.exportedAt)}?`,
+      current > 0 ? 'Everything in the app now is replaced and cannot be brought back. If you might need it, tap Cancel and download a backup first.' : '',
+    ].filter(Boolean).join('\n\n');
+    if (!window.confirm(message)) return;
+    await restoreAll(db, dump);
+    onRestored?.(`Backup restored: ${plural(sessions, 'workout')}`);
+  });
+
+  const onFile = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // so picking the same file again still triggers
+    if (file) restore(file);
+  };
+
   return (
     <div className="data-export">
       <h2 className="data-export-title">Your data</h2>
       <p className="footnote">Excel: every set, plus top set and Est. 1RM per session. Backup: everything, to restore later.</p>
-      <button type="button" className="btn-secondary" onClick={excel} disabled={busy !== null}>
+      <button type="button" className="btn-secondary" onClick={() => excel()} disabled={busy !== null}>
         {busy === 'excel' ? 'Preparing…' : 'Download Excel (.xlsx)'}
       </button>
-      <button type="button" className="btn-secondary" onClick={json} disabled={busy !== null}>
+      <button type="button" className="btn-secondary" onClick={() => json()} disabled={busy !== null}>
         {busy === 'json' ? 'Preparing…' : 'Download backup (.json)'}
       </button>
-      {error && <p className="footnote error" role="alert">Download failed: {error}</p>}
+      <button type="button" className="btn-text restore-btn" onClick={() => fileInput.current?.click()} disabled={busy !== null}>
+        {busy === 'restore' ? 'Restoring…' : 'Restore from backup…'}
+      </button>
+      <input ref={fileInput} type="file" accept=".json,application/json" onChange={onFile} hidden />
+      {error && <p className="footnote error" role="alert">{error}</p>}
     </div>
   );
 }

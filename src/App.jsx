@@ -36,13 +36,21 @@ export default function App() {
     setTab('workout');
   };
 
+  // After a restore every screen must reload from the new data: remount them all.
+  const [dataVersion, setDataVersion] = useState(0);
+  const onRestored = (text) => {
+    setDataVersion((v) => v + 1);
+    setWorkoutKey((k) => k + 1);
+    showToast(text);
+  };
+
   let screen;
   if (error) screen = <Placeholder title="Gym" note={`Could not open the database: ${error.message}`} />;
   else if (!db) screen = <section className="screen" aria-busy="true" />;
-  else if (tab === 'workout') screen = <Workout key={workoutKey} db={db} onSaved={onWorkoutDone} />;
-  else if (tab === 'routines') screen = <Routines db={db} onStarted={onStarted} />;
-  else if (tab === 'calendar') screen = <Calendar db={db} />;
-  else if (tab === 'progress') screen = <Progress db={db} />;
+  else if (tab === 'workout') screen = <Workout key={`${dataVersion}-${workoutKey}`} db={db} onSaved={onWorkoutDone} />;
+  else if (tab === 'routines') screen = <Routines key={dataVersion} db={db} onStarted={onStarted} />;
+  else if (tab === 'calendar') screen = <Calendar key={dataVersion} db={db} />;
+  else if (tab === 'progress') screen = <Progress key={dataVersion} db={db} onRestored={onRestored} />;
 
   return (
     <div className="app">
