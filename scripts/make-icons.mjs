@@ -1,5 +1,5 @@
-// Draws the app icon (no image tools needed): orange background, black weight plate with an
-// orange rim line and an orange up-arrow cut out of it ("weight + progressive overload").
+// Draws the app icon (no image tools needed): black background with an orange progress line
+// rising to the right, ending in a dot — like the Progress chart. Chosen by the owner (option D).
 // Run: node scripts/make-icons.mjs  →  public/icons/*.png and public/icons/icon.svg
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
@@ -7,26 +7,23 @@ import { deflateSync } from 'node:zlib';
 const ORANGE = [0xf0, 0x5a, 0x1a];
 const BLACK = [0x11, 0x11, 0x11];
 
-// Shapes in a 0..1 square. The plate stays inside the central 80% circle, so the same
-// image is safe as an Android "maskable" icon and on iPhone's rounded corners.
-const C = 0.5;
-const PLATE_R = 0.34;
-const RIM_R = 0.29, RIM_W = 0.018;
-const HEAD = [[0.5, 0.29], [0.645, 0.47], [0.355, 0.47]]; // arrow head (triangle)
-const SHAFT = { x0: 0.45, x1: 0.55, y0: 0.465, y1: 0.7 };  // arrow shaft
+// Shapes in a 0..100 square. Everything stays inside the central circle of radius 40, so the
+// same image is safe as an Android "maskable" icon and with iPhone's rounded corners.
+const LINE = [[22, 70], [38, 57], [52, 63], [76, 34]];
+const LINE_W = 7;   // stroke width, round caps and joins
+const DOT = { x: 76, y: 34, r: 6.5 };
 
-const inTriangle = (x, y, [[ax, ay], [bx, by], [cx, cy]]) => {
-  const s = (px, py, qx, qy, rx, ry) => (px - rx) * (qy - ry) - (qx - rx) * (py - ry);
-  const d1 = s(x, y, ax, ay, bx, by), d2 = s(x, y, bx, by, cx, cy), d3 = s(x, y, cx, cy, ax, ay);
-  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+const distToSegment = (px, py, [ax, ay], [bx, by]) => {
+  const dx = bx - ax, dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 };
 
 function colourAt(x, y) {
-  const r = Math.hypot(x - C, y - C);
-  if (r > PLATE_R) return ORANGE;
-  if (Math.abs(r - RIM_R) < RIM_W / 2) return ORANGE;
-  if (inTriangle(x, y, HEAD)) return ORANGE;
-  if (x >= SHAFT.x0 && x <= SHAFT.x1 && y >= SHAFT.y0 && y <= SHAFT.y1) return ORANGE;
+  if (Math.hypot(x - DOT.x, y - DOT.y) <= DOT.r) return ORANGE;
+  for (let i = 0; i < LINE.length - 1; i++) {
+    if (distToSegment(x, y, LINE[i], LINE[i + 1]) <= LINE_W / 2) return ORANGE;
+  }
   return BLACK;
 }
 
@@ -36,7 +33,7 @@ function render(size, ss = 4) {
     for (let i = 0; i < size; i++) {
       const acc = [0, 0, 0];
       for (let b = 0; b < ss; b++) for (let a = 0; a < ss; a++) {
-        const c = colourAt((i + (a + 0.5) / ss) / size, (j + (b + 0.5) / ss) / size);
+        const c = colourAt(((i + (a + 0.5) / ss) / size) * 100, ((j + (b + 0.5) / ss) / size) * 100);
         acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2];
       }
       const o = (j * size + i) * 3;
@@ -75,17 +72,15 @@ function png(size, rgb) {
   ]);
 }
 
-const svg = (n = 100) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}">
-<rect width="${n}" height="${n}" rx="${n * 0.22}" fill="#F05A1A"/>
-<circle cx="${C * n}" cy="${C * n}" r="${PLATE_R * n}" fill="#111111"/>
-<circle cx="${C * n}" cy="${C * n}" r="${RIM_R * n}" fill="none" stroke="#F05A1A" stroke-width="${RIM_W * n}"/>
-<polygon points="${HEAD.map(([x, y]) => `${x * n},${y * n}`).join(' ')}" fill="#F05A1A"/>
-<rect x="${SHAFT.x0 * n}" y="${SHAFT.y0 * n}" width="${(SHAFT.x1 - SHAFT.x0) * n}" height="${(SHAFT.y1 - SHAFT.y0) * n}" fill="#F05A1A"/>
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<rect width="100" height="100" rx="22" fill="#111111"/>
+<polyline points="${LINE.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#F05A1A" stroke-width="${LINE_W}" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="${DOT.x}" cy="${DOT.y}" r="${DOT.r}" fill="#F05A1A"/>
 </svg>
 `;
 
 const out = new URL('../public/icons/', import.meta.url);
 mkdirSync(out, { recursive: true });
 for (const size of [180, 192, 512]) writeFileSync(new URL(`icon-${size}.png`, out), render(size));
-writeFileSync(new URL('icon.svg', out), svg()); // browser-tab icon (rounded corners)
+writeFileSync(new URL('icon.svg', out), svg); // browser-tab icon (rounded corners)
 console.log('icons written to public/icons/');
