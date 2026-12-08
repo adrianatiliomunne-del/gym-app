@@ -1,0 +1,72 @@
+/* Motion pass (8 Dec 2026, Adrian: "is it possible to make it more animated?").
+   Only transform and opacity are animated (cheap for the phone's GPU). Everything here switches
+   off when the phone has Reduce Motion on (Settings → Accessibility → Motion). */
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.92) translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes done-glow { 0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.55); } 100% { box-shadow: 0 0 0 10px rgba(var(--accent-rgb), 0); } }
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(6%, -4%, 0) scale(1.08); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Screens: header fades in, then the list items rise one after another. */
+.screen-header, .cal-header { animation: fade 0.35s ease both; }
+.workout-list > *, .routine-list > *, .history-list > *, .progress-body > * { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.workout-list > :nth-child(1), .routine-list > :nth-child(1), .history-list > :nth-child(1), .progress-body > :nth-child(1) { animation-delay: 0ms; }
+.workout-list > :nth-child(2), .routine-list > :nth-child(2), .history-list > :nth-child(2), .progress-body > :nth-child(2) { animation-delay: 45ms; }
+.workout-list > :nth-child(3), .routine-list > :nth-child(3), .history-list > :nth-child(3), .progress-body > :nth-child(3) { animation-delay: 90ms; }
+.workout-list > :nth-child(4), .routine-list > :nth-child(4), .history-list > :nth-child(4), .progress-body > :nth-child(4) { animation-delay: 135ms; }
+.workout-list > :nth-child(5), .routine-list > :nth-child(5), .history-list > :nth-child(5), .progress-body > :nth-child(5) { animation-delay: 180ms; }
+.workout-list > :nth-child(6), .routine-list > :nth-child(6), .history-list > :nth-child(6), .progress-body > :nth-child(6) { animation-delay: 225ms; }
+.workout-list > :nth-child(7), .routine-list > :nth-child(7), .history-list > :nth-child(7), .progress-body > :nth-child(7) { animation-delay: 270ms; }
+.workout-list > :nth-child(8), .routine-list > :nth-child(8), .history-list > :nth-child(8), .progress-body > :nth-child(8) { animation-delay: 315ms; }
+.workout-list > :nth-child(9), .routine-list > :nth-child(9), .history-list > :nth-child(9), .progress-body > :nth-child(9) { animation-delay: 360ms; }
+.workout-list > :nth-child(10), .routine-list > :nth-child(10), .history-list > :nth-child(10), .progress-body > :nth-child(10) { animation-delay: 405ms; }
+.cal-grid { animation: fade 0.3s ease both; }
+.cal-detail { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.history-detail { animation: fade 0.25s ease both; }
+
+/* Active tab: icon bounces and the dot pops in. */
+.tab[aria-current='page'] svg { animation: pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tab[aria-current='page'] .tab-dot { animation: pop 0.4s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Sheets slide up, menus pop from the ⋯ button, toasts rise. */
+.sheet-backdrop { animation: fade 0.2s ease both; }
+.sheet { animation: sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.menu { transform-origin: top right; animation: menu-in 0.16s ease-out both; }
+.toast { animation: toast-in 0.28s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+
+/* A set with both weight and reps typed: its boxes flash an accent-coloured ring once. */
+.set-row.done .num { border-color: var(--accent); animation: done-glow 0.6s ease-out; }
+
+/* Progress chart: lines draw themselves, then the points pop in. */
+.chart-line { stroke-dasharray: 1; animation: draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.chart-point { transform-box: fill-box; transform-origin: center; animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.5s + var(--i, 0) * 40ms); }
+
+/* Glass look: the mint glow behind everything drifts slowly (one 24 s loop). */
+:root[data-theme='glass'] body { background: #0B0B0B; }
+:root[data-theme='glass'] body::before {
+  content: '';
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0% 18%, rgba(var(--accent-rgb), 0.42), transparent 42%),
+    radial-gradient(circle at 105% 58%, rgba(var(--accent-rgb), 0.28), transparent 40%),
+    radial-gradient(circle at 20% 100%, rgba(var(--accent2-rgb), 0.22), transparent 38%);
+  animation: drift 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .chart-line { stroke-dasharray: none; }
+}

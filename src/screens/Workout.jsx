@@ -9,6 +9,7 @@ import {
 } from '../data/repo.js';
 import { draftToSave, itemHasTyping, newItem } from '../lib/draft.js';
 import { toISODate } from '../lib/cycle.js';
+import WorkoutClock from '../components/WorkoutClock.jsx';
 
 const formatDate = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -20,7 +21,7 @@ const formatDate = (iso) => {
  * With nothing open it shows previous workouts (new ones start from the Routines tab).
  * Typed numbers are stored in the draft on every change.
  */
-export default function Workout({ db, onSaved }) {
+export default function Workout({ db, onSaved, onToast }) {
   const [loaded, setLoaded] = useState(false);
   const [routine, setRoutine] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -140,7 +141,7 @@ export default function Workout({ db, onSaved }) {
 
   if (error) return <section className="screen"><p className="placeholder">Something went wrong: {error.message}</p></section>;
   if (!loaded) return <section className="screen" aria-busy="true" />;
-  if (!draft) return <History db={db} />;
+  if (!draft) return <History db={db} onToast={onToast} />;
 
   const isExtra = draft.type === 'extra';
   const isPast = draft.date !== toISODate();
@@ -157,7 +158,9 @@ export default function Workout({ db, onSaved }) {
           <div className="screen-eyebrow">{eyebrow}</div>
           <h1 className="screen-title">{routine.name}</h1>
         </div>
-        <div className="screen-meta">{formatDate(draft.date)}</div>
+        {isPast || !draft.startedAt
+          ? <div className="screen-meta">{formatDate(draft.date)}</div>
+          : <WorkoutClock startedAt={draft.startedAt} />}
       </header>
 
       <div className="workout-list">

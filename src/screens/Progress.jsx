@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ProgressChart from '../components/ProgressChart.jsx';
 import DataExport from '../components/DataExport.jsx';
+import CountUp from '../components/CountUp.jsx';
 import { getExerciseHistory, getExercises, getSwappedOutSessions, getTrainedExerciseIds } from '../data/repo.js';
 import { buildSeries, summarize } from '../lib/progress.js';
 import { displayWeight, formatWeight } from '../lib/units.js';
@@ -94,14 +95,14 @@ export default function Progress({ db, onRestored }) {
           <>
             <div className="stats">
               <div className="stat">
-                <div className="stat-value">{formatWeight(sum.latest.e1rm)} kg</div>
+                <div className="stat-value"><CountUp key={`e-${selected}`} value={sum.latest.e1rm} format={formatWeight} /> kg</div>
                 <div className="stat-label">Est. 1RM</div>
                 <div className="stat-change accent">
                   {sum.sessions > 1 ? `${signed(sum.change.e1rm)} since ${shortDate(sum.firstDate)}` : 'First session'}
                 </div>
               </div>
               <div className="stat">
-                <div className="stat-value">{formatWeight(sum.latest.top)} kg</div>
+                <div className="stat-value"><CountUp key={`t-${selected}`} value={sum.latest.top} format={formatWeight} /> kg</div>
                 <div className="stat-label">Top set weight</div>
                 <div className="stat-change">
                   {sum.sessions > 1 ? `${signed(sum.change.top)} since ${shortDate(sum.firstDate)}` : 'First session'}
@@ -109,7 +110,7 @@ export default function Progress({ db, onRestored }) {
               </div>
             </div>
 
-            <ProgressChart series={view.series} name={ex?.name ?? ''} />
+            <ProgressChart key={selected} series={view.series} name={ex?.name ?? ''} />
 
             <div className="legend">
               <span><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" /></svg>Est. 1RM</span>

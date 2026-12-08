@@ -1,4 +1,6 @@
 @import './tokens.css';
+@import './glass.css';
+@import './motion.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -62,9 +64,9 @@ button { cursor: pointer; }
   font-weight: 700;
   font-size: 16px;
 }
-.btn-primary { border: 0; background: var(--accent); color: var(--ink); } /* black on orange, never white */
+.btn-primary { border: 0; background: var(--accent); color: var(--on-accent); } /* black on the accent, never white */
 .btn-primary:disabled { opacity: 0.45; cursor: default; }
-.btn-secondary { border: 1px solid var(--input-border); background: var(--bg); color: var(--ink); }
+.btn-secondary { border: 1px solid var(--input-border); background: var(--field); color: var(--ink); }
 .btn-text {
   min-height: var(--touch);
   border: 0;
@@ -97,6 +99,7 @@ button { cursor: pointer; }
   gap: 8px;
 }
 .card {
+  background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
   padding: 10px 12px;
@@ -146,7 +149,7 @@ button { cursor: pointer; }
   font-weight: 600;
   font-size: 16px; /* 16px stops iPhone Safari zooming in on focus */
   color: var(--ink);
-  background: var(--bg);
+  background: var(--field);
   padding: 0 2px;
 }
 .num-w { width: 60px; }
@@ -165,6 +168,7 @@ button { cursor: pointer; }
   gap: 10px;
 }
 .routine-card {
+  background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
   padding: 12px 14px;
@@ -194,8 +198,8 @@ button { cursor: pointer; }
   font-size: 14px;
   white-space: nowrap;
 }
-.btn-outline { border: 1px solid var(--ink); background: var(--bg); color: var(--ink); }
-.btn-small-primary { border: 0; background: var(--accent); color: var(--ink); }
+.btn-outline { border: 1px solid var(--ink); background: var(--field); color: var(--ink); }
+.btn-small-primary { border: 0; background: var(--accent); color: var(--on-accent); }
 
 .add-exercise {
   min-height: 48px;
@@ -227,15 +231,15 @@ button { cursor: pointer; }
   height: 36px;
   flex-shrink: 0;
   border-radius: 8px;
-  background: var(--accent); /* same coding as the calendar: orange = routine, black = extra */
-  color: var(--ink);
+  background: var(--accent); /* same coding as the calendar: accent = routine, white = extra */
+  color: var(--on-accent);
   font-weight: 700;
   font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.history-tag.extra { background: var(--ink); color: var(--bg); }
+.history-tag.extra { background: var(--extra-fill); color: var(--on-extra); }
 .history-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .history-name { font-weight: 600; font-size: 15px; }
 .history-meta { font-weight: 500; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
@@ -259,7 +263,7 @@ button { cursor: pointer; }
   height: var(--touch);
   border: 1px solid var(--input-border);
   border-radius: 22px;
-  background: var(--bg);
+  background: var(--field);
   color: var(--ink);
   display: flex;
   align-items: center;
@@ -290,8 +294,8 @@ button { cursor: pointer; }
 }
 .cal-day:disabled { cursor: default; }
 .cal-day.out { color: var(--muted); }
-.cal-day.trained { background: var(--accent); color: var(--ink); } /* black on orange */
-.cal-day.extra { background: var(--ink); color: var(--bg); }
+.cal-day.trained { background: var(--accent); color: var(--on-accent); } /* black on the accent */
+.cal-day.extra { background: var(--extra-fill); color: var(--on-extra); }
 .cal-day.today { outline: 2px solid var(--ink); outline-offset: -2px; }
 .cal-day.trained.today { outline-offset: 2px; }
 .cal-day.extra.today { outline-offset: 2px; }
@@ -308,9 +312,10 @@ button { cursor: pointer; }
 .cal-legend span { display: flex; align-items: center; gap: 6px; }
 .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
 .sw.trained { background: var(--accent); }
-.sw.extra { background: var(--ink); }
+.sw.extra { background: var(--extra-fill); }
 .sw.today { border: 2px solid var(--ink); }
 .cal-detail {
+  background: var(--surface);
   margin: 0 var(--gutter) 16px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
@@ -332,7 +337,7 @@ button { cursor: pointer; }
   -webkit-appearance: none;
   border: 1px solid var(--input-border);
   border-radius: var(--radius-card);
-  background: var(--bg);
+  background: var(--field);
   color: var(--ink);
   padding: 0 44px 0 14px;
   font: 600 16px var(--font);
@@ -349,6 +354,7 @@ button { cursor: pointer; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-weight: 500; font-size: 12px; color: var(--ink-2); }
 .legend span { display: flex; align-items: center; gap: 6px; }
 .last-session {
+  background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
   padding: 12px 14px;
@@ -371,7 +377,7 @@ button { cursor: pointer; }
 .data-export-title { margin: 0; font-size: 17px; font-weight: 700; }
 .btn-secondary:disabled { opacity: 0.45; cursor: default; }
 .backup-age { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.backup-age.stale { color: var(--accent-text); } /* small orange text uses #C2410C (SPEC §3) */
+.backup-age.stale { color: var(--accent-text); } /* small accent text (SPEC §3) */
 .restore-btn { align-self: center; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Bottom sheet ---------- */
@@ -416,6 +422,8 @@ button { cursor: pointer; }
   border-radius: var(--radius-input);
   padding: 0 12px;
   font-size: 16px;
+  background: var(--field);
+  color: var(--ink);
 }
 
 /* ---------- Toast ---------- */
@@ -446,20 +454,92 @@ button { cursor: pointer; }
   flex: 1;
   min-height: var(--tabbar-h);
   border: 0;
-  border-top: 3px solid transparent;
   background: var(--bg);
   color: var(--ink-2);
-  font-weight: 500;
-  font-size: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
+  transition: color 0.2s ease;
 }
-.tab[aria-current='page'] {
-  border-top-color: var(--accent);
-  color: var(--ink);
+.tab svg { stroke: currentColor; transition: transform 0.15s ease; }
+.tab:active svg { transform: scale(0.88); }
+.tab-dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; transition: background 0.2s ease, box-shadow 0.2s ease; }
+.tab[aria-current='page'] { color: var(--ink); }
+.tab[aria-current='page'] .tab-dot { background: var(--accent); }
+
+/* ---------- Workout clock ---------- */
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface);
   font-weight: 600;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
-.tab svg { stroke: currentColor; }
+
+/* ---------- Saved sets: swipe left (or tap) to delete ---------- */
+.set-list { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.swipe { position: relative; overflow: hidden; border-radius: 10px; }
+.swipe-delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 88px;
+  border: 0;
+  background: #D13438; /* white text 4.9:1 */
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 14px;
+}
+.swipe-row {
+  position: relative;
+  width: 100%;
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--row, var(--bg));
+  color: var(--ink);
+  font-size: 14px;
+  touch-action: pan-y;
+  transition: transform 0.2s ease;
+}
+.swipe-row.dragging { transition: none; }
+.swipe-row .set-n { color: var(--ink-2); font-weight: 500; }
+.swipe-row .set-v { font-weight: 600; }
+.duration { font-variant-numeric: tabular-nums; }
+
+/* ---------- Toast with an action (Undo) ---------- */
+.toast { display: flex; align-items: center; gap: 14px; width: max-content; }
+.toast-action {
+  min-height: var(--touch);
+  margin: -12px -8px -12px auto;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Press feedback everywhere (8 Dec 2026: "interactive touch") */
+.btn-primary, .btn-secondary, .btn-outline, .btn-small-primary, .history-row, .cal-day, .add-exercise, .segmented button {
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.btn-primary:active, .btn-secondary:active, .btn-outline:active, .btn-small-primary:active,
+.add-exercise:active, .segmented button:active, .cal-day:active { transform: scale(0.97); filter: brightness(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+.history-ex.stacked { flex-direction: column; gap: 2px; }
+.cal-detail-time { font-weight: 500; font-size: 14px; color: var(--ink-2); }

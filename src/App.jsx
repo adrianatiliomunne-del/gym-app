@@ -19,10 +19,17 @@ export default function App() {
     getDB().then(setDb).catch(setError);
   }, []);
 
-  const showToast = (text) => {
+  // action (optional): {label, run} — e.g. Undo after deleting a set. Stays up a bit longer.
+  const showToast = (text, action = null) => {
     clearTimeout(toastTimer.current);
-    setToast(text);
-    toastTimer.current = setTimeout(() => setToast(null), 4000);
+    setToast({ text, action });
+    toastTimer.current = setTimeout(() => setToast(null), action ? 6000 : 4000);
+  };
+  const runToastAction = () => {
+    const run = toast?.action?.run;
+    clearTimeout(toastTimer.current);
+    setToast(null);
+    run?.();
   };
 
   const onWorkoutDone = (session, routine) => {
@@ -47,15 +54,20 @@ export default function App() {
   let screen;
   if (error) screen = <Placeholder title="Gym" note={`Could not open the database: ${error.message}`} />;
   else if (!db) screen = <section className="screen" aria-busy="true" />;
-  else if (tab === 'workout') screen = <Workout key={`${dataVersion}-${workoutKey}`} db={db} onSaved={onWorkoutDone} />;
+  else if (tab === 'workout') screen = <Workout key={`${dataVersion}-${workoutKey}`} db={db} onSaved={onWorkoutDone} onToast={showToast} />;
   else if (tab === 'routines') screen = <Routines key={dataVersion} db={db} onStarted={onStarted} />;
-  else if (tab === 'calendar') screen = <Calendar key={dataVersion} db={db} />;
+  else if (tab === 'calendar') screen = <Calendar key={dataVersion} db={db} onToast={showToast} />;
   else if (tab === 'progress') screen = <Progress key={dataVersion} db={db} onRestored={onRestored} />;
 
   return (
     <div className="app">
       {screen}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && (
+        <div className="toast" role="status">
+          <span>{toast.text}</span>
+          {toast.action && <button type="button" className="toast-action" onClick={runToastAction}>{toast.action.label}</button>}
+        </div>
+      )}
       <TabBar active={tab} onChange={setTab} />
     </div>
   );

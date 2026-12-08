@@ -3,7 +3,7 @@ import routineJson from '../../routine.json';
 import { openGymDB } from './db.js';
 import { buildSeed, seedIfEmpty } from './seed.js';
 import {
-  addExercise, checkBackup, deleteSession, exportAll, restoreAll, getExerciseHistory, getGhostSets, getRoutine, getRoutineForDraft, getRoutinesInOrder, getWorkoutHistory,
+  addExercise, checkBackup, deleteSession, deleteSet, undoDelete, exportAll, restoreAll, getExerciseHistory, getGhostSets, getRoutine, getRoutineForDraft, getRoutinesInOrder, getWorkoutHistory,
   getSessionsInRange, loadDraft, saveDraft, saveSession, setExerciseUnit,
 } from './repo.js';
 import { toStoredWeight } from '../lib/units.js';
@@ -345,5 +345,56 @@ describe('restore from backup', () => {
     await saveSession(db, { date: '2026-12-04', routineId: 'upper-1', type: 'cycle', sets: [set('t-bar', 1, 60, 8), set('t-bar', 2, 60, 7)] });
     const check = checkBackup(await asFile(db));
     expect(check).toMatchObject({ ok: true, summary: { sessions: 1, sets: 2 } });
+  });
+});
+
+describe('delete one set and the workout clock (8 Dec 2026)', () => {
+  const upper = (extra = {}) => ({
+    date: '2026-12-03', routineId: 'upper-1', type: 'cycle',
+    sets: [set('incline-db-press', 1, 40, 6), set('incline-db-press', 2, 38, 7), set('chest-flies', 1, 75, 7)],
+    swaps: [{ originalExerciseId: 'chest-press', substituteExerciseId: 'chest-flies' }],
+    ...extra,
+  });
+
+  it('deletes one set and keeps the rest of the workout', async () => {
+    const db = await freshDB();
+    await saveSession(db, upper());
+    const [{ sets }] = await getWorkoutHistory(db);
+    await deleteSet(db, sets[1].id);
+    const [after] = await getWorkoutHistory(db);
+    expect(after.sets.map((s) => [s.exerciseId, s.setNumber])).toEqual([['incline-db-press', 1], ['chest-flies', 1]]);
+    expect(after.swaps).toHaveLength(1);
+  });
+
+  it("drops the swap when the swapped exercise's last set goes, and Undo brings both back", async () => {
+    const db = await freshDB();
+    await saveSession(db, upper());
+    const [{ sets }] = await getWorkoutHistory(db);
+    const snap = await deleteSet(db, sets[2].id);
+    expect((await getWorkoutHistory(db))[0].swaps).toEqual([]);
+    await undoDelete(db, snap);
+    const [back] = await getWorkoutHistory(db);
+    expect(back.sets).toHaveLength(3);
+    expect(back.swaps).toHaveLength(1);
+  });
+
+  it("deletes the whole workout with its last set, and Undo restores it", async () => {
+    const db = await freshDB();
+    await saveSession(db, { date: '2026-12-01', routineId: 'lower-1', type: 'cycle', sets: [set('squat', 1, 110, 5)] });
+    const [{ sets }] = await getWorkoutHistory(db);
+    const snap = await deleteSet(db, sets[0].id);
+    expect(await getWorkoutHistory(db)).toEqual([]);
+    await undoDelete(db, snap);
+    expect((await getWorkoutHistory(db))[0].sets).toHaveLength(1);
+    expect(await deleteSet(db, 'nope')).toBeNull();
+  });
+
+  it('keeps the start time so the duration can be shown, and ignores a bad one', async () => {
+    const db = await freshDB();
+    const startedAt = new Date(Date.now() - 50 * 60e3).toISOString();
+    const s1 = await saveSession(db, upper({ startedAt }));
+    expect(s1.startedAt).toBe(startedAt);
+    const s2 = await saveSession(db, upper({ startedAt: 'garbage' }));
+    expect(s2.startedAt).toBeUndefined();
   });
 });

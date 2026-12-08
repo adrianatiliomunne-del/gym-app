@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import WorkoutDetail, { groupByExercise } from '../components/WorkoutDetail.jsx';
-import { deleteSession, getExercises, getRoutines, getWorkoutHistory } from '../data/repo.js';
+import { deleteSession, deleteSet, getExercises, getRoutines, getWorkoutHistory, undoDelete } from '../data/repo.js';
+import { formatMinutes, workoutMinutes } from '../lib/duration.js';
 
 const formatDate = (iso, opts) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -11,7 +12,7 @@ const formatDate = (iso, opts) => {
  * Workout tab when no workout is open: past workouts, newest first.
  * Tap one to see its sets. New workouts are started from the Routines tab.
  */
-export default function History({ db }) {
+export default function History({ db, onToast }) {
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(null);
   const [error, setError] = useState(null);
@@ -35,6 +36,21 @@ export default function History({ db }) {
       await deleteSession(db, session.id);
       setOpen(null);
       setVersion((v) => v + 1);
+    } catch (e) {
+      setError(e);
+    }
+  };
+
+
+  const removeSet = async (set) => {
+    try {
+      const snap = await deleteSet(db, set.id);
+      setVersion((v) => v + 1);
+      if (!snap) return;
+      onToast?.(snap.session ? 'Set and workout deleted' : 'Set deleted', {
+        label: 'Undo',
+        run: () => undoDelete(db, snap).then(() => setVersion((v) => v + 1)).catch(setError),
+      });
     } catch (e) {
       setError(e);
     }
@@ -78,13 +94,14 @@ export default function History({ db }) {
                     <span className="history-name">{name}</span>
                     <span className="history-meta">
                       {exCount} {exCount === 1 ? 'exercise' : 'exercises'} · {sets.length} {sets.length === 1 ? 'set' : 'sets'}
+                      {workoutMinutes(session) != null && ` · ${formatMinutes(workoutMinutes(session))}`}
                     </span>
                   </span>
                   <span className="history-date">{date}</span>
                 </button>
                 {expanded && (
                   <WorkoutDetail sets={sets} swaps={swaps} exercises={data.exercises}
-                    onDelete={() => remove(session, name, date)} />
+                    onDelete={() => remove(session, name, date)} onDeleteSet={removeSet} />
                 )}
               </li>
             );

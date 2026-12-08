@@ -1,0 +1,73 @@
+/* Dark glass look — Adrian's pick, option B (8 Dec 2026), and the ONLY look since then (Classic removed).
+   Black background with a mint glow,
+   smoked-glass cards, frosted bars. Text on the accent stays black (--on-accent).
+   Performance: only the bars, menus and sheets use backdrop blur; cards are plain see-through
+   fills over an already-soft background, so scrolling stays smooth on the phone. */
+:root[data-theme='glass'] {
+  color-scheme: dark;
+  --ink: #F5F5F5;
+  --ink-2: #B3B3B3;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --input-border: rgba(255, 255, 255, 0.22);
+  --bg: #0B0B0B;            /* solid black: hollow chart points, rings */
+  --accent-text: var(--accent-bright); /* the deep shade is too dark on black */
+  --muted: #6F6F6F;
+  --ghost: #8A8A8A;
+  --extra-fill: #F5F5F5;    /* black marks turn white on a black background */
+  --on-extra: #111111;
+  --surface: rgba(255, 255, 255, 0.07);
+  --field: rgba(255, 255, 255, 0.06);
+  --row: #1A1A1A;           /* saved-set rows: solid, to cover the Delete button behind */
+  --glass-bar: rgba(20, 20, 20, 0.6);
+  --glass-blur: blur(22px) saturate(170%);
+}
+
+:root[data-theme='glass'] body {
+  background:
+    radial-gradient(circle at 0% 18%, rgba(var(--accent-rgb), 0.42), transparent 42%),
+    radial-gradient(circle at 105% 58%, rgba(var(--accent-rgb), 0.28), transparent 40%),
+    radial-gradient(circle at 20% 100%, rgba(var(--accent2-rgb), 0.22), transparent 38%),
+    #0B0B0B;
+}
+
+:root[data-theme='glass'] .app { background: transparent; position: relative; }
+
+/* Tab bar floats over the content, so lists scroll under the frosted glass. */
+:root[data-theme='glass'] .screen { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+:root[data-theme='glass'] .tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:root[data-theme='glass'] .tab { background: transparent; }
+:root[data-theme='glass'] .tab[aria-current='page'] { color: #FFFFFF; }
+:root[data-theme='glass'] .tab[aria-current='page'] .tab-dot { box-shadow: 0 0 10px 2px rgba(var(--accent-rgb), 0.8); }
+
+:root[data-theme='glass'] .finish-bar {
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+:root[data-theme='glass'] .card,
+:root[data-theme='glass'] .routine-card,
+:root[data-theme='glass'] .cal-detail,
+:root[data-theme='glass'] .last-session { border-radius: 14px; }
+
+:root[data-theme='glass'] .menu,
+:root[data-theme='glass'] .sheet {
+  background: rgba(28, 28, 28, 0.82);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:root[data-theme='glass'] .menu { border-color: rgba(255, 255, 255, 0.16); }
+:root[data-theme='glass'] .sheet { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+:root[data-theme='glass'] .sheet-backdrop { background: rgba(0, 0, 0, 0.5); }
+:root[data-theme='glass'] select option,
+:root[data-theme='glass'] select optgroup { background: #1C1C1C; color: #F5F5F5; }
+:root[data-theme='glass'] .toast-action { color: var(--accent-deep); } /* toast is white in glass */

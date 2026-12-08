@@ -90,7 +90,7 @@ export function isCompleteSet(s) {
  * sets: [{exerciseId, setNumber, weightKg, reps, enteredValue, enteredUnit}] — incomplete sets are dropped.
  * Returns the saved session, or null if no complete set was entered (nothing is saved).
  */
-export async function saveSession(db, { date, routineId = null, type, sets, swaps = [] }, { clearDraft = false } = {}) {
+export async function saveSession(db, { date, routineId = null, type, sets, swaps = [], startedAt = null }, { clearDraft = false } = {}) {
   if (type !== 'cycle' && type !== 'extra') throw new Error(`Unknown session type "${type}"`);
   if (type === 'cycle' && !routineId) throw new Error('A cycle session needs a routineId');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Bad date "${date}"`);
@@ -105,6 +105,10 @@ export async function saveSession(db, { date, routineId = null, type, sets, swap
     routineId: type === 'extra' ? null : routineId,
     type,
   };
+  // Workout clock (8 Dec 2026): when Finish is pressed, createdAt is the end time.
+  if (startedAt && !Number.isNaN(Date.parse(startedAt)) && Date.parse(startedAt) <= Date.parse(session.createdAt)) {
+    session.startedAt = startedAt;
+  }
   // The draft is deleted in the SAME transaction, so a crash can't leave a saved
   // workout plus its draft (which would let it be saved twice).
   const tx = db.transaction(['sessions', 'sets', 'swaps', 'meta'], 'readwrite');
@@ -159,6 +163,44 @@ export async function deleteSession(db, sessionId) {
   ]);
   await tx.done;
   return true;
+}
+
+/**
+ * Delete ONE saved set (8 Dec 2026: "delete maybe a set on a given day"), in one transaction.
+ * If it was the exercise's last set that day, that exercise's swap record goes too; if it was the
+ * workout's last set, the whole workout goes. Returns a snapshot for undoDelete(), or null if not found.
+ */
+export async function deleteSet(db, setId) {
+  const tx = db.transaction(['sessions', 'sets', 'swaps'], 'readwrite');
+  const sets = tx.objectStore('sets');
+  const set = await sets.get(setId);
+  if (!set) {
+    await tx.done;
+    return null;
+  }
+  const rest = (await sets.index('sessionId').getAll(set.sessionId)).filter((x) => x.id !== setId);
+  const allSwaps = await tx.objectStore('swaps').index('sessionId').getAll(set.sessionId);
+  const sessionGone = rest.length === 0;
+  const exerciseGone = !rest.some((x) => x.exerciseId === set.exerciseId);
+  const swaps = sessionGone ? allSwaps : exerciseGone ? allSwaps.filter((w) => w.substituteExerciseId === set.exerciseId) : [];
+  const session = sessionGone ? await tx.objectStore('sessions').get(set.sessionId) : null;
+  await Promise.all([
+    sets.delete(setId),
+    ...swaps.map((w) => tx.objectStore('swaps').delete(w.id)),
+    ...(sessionGone ? [tx.objectStore('sessions').delete(set.sessionId)] : []),
+  ]);
+  await tx.done;
+  return { set, swaps, session };
+}
+
+/** Put back what deleteSet() removed (the Undo button). */
+export async function undoDelete(db, snapshot) {
+  if (!snapshot) return;
+  const tx = db.transaction(['sessions', 'sets', 'swaps'], 'readwrite');
+  if (snapshot.session) tx.objectStore('sessions').put(snapshot.session);
+  tx.objectStore('sets').put(snapshot.set);
+  for (const w of snapshot.swaps) tx.objectStore('swaps').put(w);
+  await tx.done;
 }
 
 /** Sessions with date between from and to (inclusive, 'YYYY-MM-DD'), oldest first. */

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import WorkoutDetail from '../components/WorkoutDetail.jsx';
-import { deleteSession, getExercises, getRoutines, getWorkoutHistory } from '../data/repo.js';
+import { deleteSession, deleteSet, getExercises, getRoutines, getWorkoutHistory, undoDelete } from '../data/repo.js';
+import { formatMinutes, workoutMinutes } from '../lib/duration.js';
 import { addMonths, byDate, countInMonth, monthGrid, monthTitle } from '../lib/calendar.js';
 import { compareSessions, toISODate } from '../lib/cycle.js';
 
@@ -13,10 +14,10 @@ const longDate = (iso) => {
 
 /**
  * Calendar tab (SPEC §4.4, design/Calendar.dc.html). Monday-first month grid; trained days are
- * orange with the routine label, extra workouts black with "Ex", today outlined.
+ * accent-coloured with the routine label, extra workouts white (glass) with "Ex", today outlined.
  * No weekly count, no streaks (hard rule 5). Tap a trained day to see its workout below.
  */
-export default function Calendar({ db }) {
+export default function Calendar({ db, onToast }) {
   const today = toISODate();
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
@@ -66,6 +67,21 @@ export default function Calendar({ db }) {
     }
   };
 
+
+  const removeSet = async (set) => {
+    try {
+      const snap = await deleteSet(db, set.id);
+      setVersion((v) => v + 1);
+      if (!snap) return;
+      onToast?.(snap.session ? 'Set and workout deleted' : 'Set deleted', {
+        label: 'Undo',
+        run: () => undoDelete(db, snap).then(() => setVersion((v) => v + 1)).catch(setError),
+      });
+    } catch (e) {
+      setError(e);
+    }
+  };
+
   return (
     <section className="screen">
       <header className="cal-header">
@@ -83,7 +99,7 @@ export default function Calendar({ db }) {
         </button>
       </header>
 
-      <div className="cal-grid" role="grid" aria-label={monthTitle(cursor)}>
+      <div key={`${cursor.year}-${cursor.month}`} className="cal-grid" role="grid" aria-label={monthTitle(cursor)}>
         <div className="cal-row cal-weekdays" role="row">
           {WEEKDAYS.map((w, i) => <span key={i} role="columnheader">{w}</span>)}
         </div>
@@ -125,12 +141,16 @@ export default function Calendar({ db }) {
       </div>
 
       {selected && (
-        <div className="cal-detail">
+        <div key={selected} className="cal-detail">
           <div className="cal-detail-date">{longDate(selected)}</div>
           {selectedItems.map((h) => (
             <div key={h.session.id} className="cal-detail-session">
-              <div className="cal-detail-name">{nameOf(h)}</div>
-              <WorkoutDetail sets={h.sets} swaps={h.swaps} exercises={data.exercises} onDelete={() => remove(h)} />
+              <div className="cal-detail-name">
+                {nameOf(h)}
+                {workoutMinutes(h.session) != null && <span className="cal-detail-time duration"> · {formatMinutes(workoutMinutes(h.session))}</span>}
+              </div>
+              <WorkoutDetail sets={h.sets} swaps={h.swaps} exercises={data.exercises}
+                onDelete={() => remove(h)} onDeleteSet={removeSet} />
             </div>
           ))}
         </div>

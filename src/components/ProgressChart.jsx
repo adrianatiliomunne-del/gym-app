@@ -16,7 +16,7 @@ const shortDate = (iso) => {
 };
 
 /**
- * Two lines on one kg axis (design/Progress.dc.html): Est. 1RM (orange) and top set weight (black).
+ * Two lines on one kg axis (design/Progress.dc.html): Est. 1RM (accent colour) and top set weight (black).
  * X is spaced by session, not by calendar time. Carried-forward swap-day points are hollow.
  */
 export default function ProgressChart({ series, name }) {
@@ -50,11 +50,11 @@ export default function ProgressChart({ series, name }) {
       {[['top', INK], ['e1rm', ORANGE]].map(([key, color]) => (
         <g key={key}>
           {n > 1 && (
-            <polyline points={line(key)} fill="none" stroke={color} strokeWidth="3"
+            <polyline className="chart-line" pathLength="1" points={line(key)} fill="none" stroke={color} strokeWidth="3"
               strokeLinejoin="round" strokeLinecap="round" />
           )}
           {series.map((p, i) => (
-            <circle key={i} cx={x(i)} cy={y(p[key])} r={r}
+            <circle key={i} className="chart-point" style={{ '--i': i }} cx={x(i)} cy={y(p[key])} r={r}
               fill={p.carried ? 'var(--bg)' : color} stroke={color} strokeWidth="2.5" />
           ))}
         </g>

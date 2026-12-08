@@ -1,10 +1,12 @@
 import { displayWeight } from '../lib/units.js';
+import SwipeSet from './SwipeSet.jsx';
 
 /**
  * Sets of one saved workout, grouped by exercise in the order logged. Used by History and Calendar.
  * onDelete (optional): shows a "Delete workout" button; the caller asks for confirmation.
+ * onDeleteSet (optional): each set becomes a row you can swipe left to delete (caller offers Undo).
  */
-export default function WorkoutDetail({ sets, swaps, exercises, onDelete }) {
+export default function WorkoutDetail({ sets, swaps, exercises, onDelete, onDeleteSet }) {
   return (
     <div className="history-detail">
       {groupByExercise(sets).map(({ exerciseId, sets: exSets }) => {
@@ -12,14 +14,24 @@ export default function WorkoutDetail({ sets, swaps, exercises, onDelete }) {
         const unit = exSets[0]?.enteredUnit ?? ex?.unit ?? 'kg';
         const swap = swaps.find((w) => w.substituteExerciseId === exerciseId);
         return (
-          <div key={exerciseId} className="history-ex">
+          <div key={exerciseId} className={`history-ex${onDeleteSet ? ' stacked' : ''}`}>
             <div>
               <div className="history-ex-name">{ex?.name ?? exerciseId}</div>
               {swap && <div className="history-ex-sub">Swapped for {exercises.get(swap.originalExerciseId)?.name}</div>}
             </div>
-            <div className="history-ex-sets">
-              {exSets.map((s) => `${displayWeight(s, unit)} ${unit} × ${s.reps}`).join(' · ')}
-            </div>
+            {!onDeleteSet && (
+              <div className="history-ex-sets">
+                {exSets.map((s) => `${displayWeight(s, unit)} ${unit} × ${s.reps}`).join(' · ')}
+              </div>
+            )}
+            {onDeleteSet && (
+              <div className="set-list">
+                {exSets.map((s) => (
+                  <SwipeSet key={s.id} label={`Set ${s.setNumber}`} value={`${displayWeight(s, unit)} ${unit} × ${s.reps}`}
+                    onDelete={() => onDeleteSet(s)} />
+                ))}
+              </div>
+            )}
           </div>
         );
       })}

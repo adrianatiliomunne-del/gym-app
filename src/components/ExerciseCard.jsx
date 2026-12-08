@@ -53,7 +53,7 @@ export default function ExerciseCard({
           const status = rowStatus(row);
           const n = i + 1;
           return (
-            <div className="set-row" key={i}>
+            <div className={`set-row${status === 'complete' ? ' done' : ''}`} key={i}>
               <span className="set-label">Set {n}</span>
               <input
                 className={`num num-w${status === 'invalid' && row.weight && !isWeightOk(row.weight) ? ' bad' : ''}`}

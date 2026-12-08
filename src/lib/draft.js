@@ -77,7 +77,7 @@ export function draftToSave(draft, unitOf) {
     }
   }
   return {
-    session: { date: draft.date, routineId: draft.routineId, type: draft.type, sets, swaps },
+    session: { date: draft.date, routineId: draft.routineId, type: draft.type, sets, swaps, startedAt: draft.startedAt ?? null },
     counts,
   };
 }

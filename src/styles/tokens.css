@@ -1,14 +1,25 @@
-/* Design tokens — SPEC.md section 3. Light theme only (white + black + one orange accent). */
+/* Design tokens — SPEC.md section 3. The app has ONE look since 8 Dec 2026: dark glass with a mint
+   accent (glass.css overrides the light base values below; index.html sets data-theme="glass").
+   The light base values are kept only as the starting layer, not as a second look. */
 :root {
   --ink: #111111;          /* primary text, icons, black fills */
   --ink-2: #5B5B5B;        /* secondary text */
   --hairline: #E6E6E6;     /* card borders, dividers */
   --input-border: #CFCFCF;
   --bg: #FFFFFF;
-  --accent: #F05A1A;       /* fills, chart lines, large elements only — always black text on it */
-  --accent-text: #C2410C;  /* small orange text */
+  --accent: #34E5A8;       /* mint (Adrian's pick, 8 Dec 2026; was orange #F05A1A) — black text on it, 11.6:1 */
+  --accent-rgb: 52, 229, 168;    /* same colour, for see-through glows */
+  --accent2-rgb: 40, 200, 200;   /* second glow colour behind the glass (teal) */
+  --accent-deep: #047857;  /* small accent text on white (e.g. the Undo button on the white toast) */
+  --accent-bright: #34E5A8; /* small accent text on black */
+  --accent-text: var(--accent-deep);
   --muted: #767676;        /* calendar days outside the month (from design/Calendar.dc.html) */
   --ghost: #9A9A9A;       /* last-session ghost numbers: clearly lighter than typed ink */
+  --on-accent: #111111;    /* text on the accent: always black */
+  --extra-fill: #111111;   /* extra-workout marks (calendar, history) */
+  --on-extra: #FFFFFF;
+  --surface: #FFFFFF;      /* cards */
+  --field: #FFFFFF;        /* inputs, selects, outline buttons */
 
   --font: 'Inter', -apple-system, 'Segoe UI', sans-serif;
   --radius-card: 12px;
@@ -17,3 +28,4 @@
   --gutter: 20px;
   --tabbar-h: 64px;
 }
+
