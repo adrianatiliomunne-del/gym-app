@@ -31,6 +31,8 @@
 }
 
 :root[data-theme='glass'] .app { background: transparent; position: relative; }
+/* The status bar is see-through (index.html), so keep content below the time and battery. */
+:root[data-theme='glass'] .app { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
 
 /* Tab bar floats over the content, so lists scroll under the frosted glass. */
 :root[data-theme='glass'] .screen { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
