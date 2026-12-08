@@ -31,6 +31,13 @@
 }
 
 :root[data-theme='glass'] .app { background: transparent; position: relative; }
+/* Installed on the iPhone with a see-through status bar, "100%" height comes up short by the
+   status bar's height, which left an empty black strip under the tab bar. Add that height back
+   (installed app only: in Safari the page must stay exactly the screen's height). */
+@media (display-mode: standalone) {
+  :root[data-theme='glass'] { height: calc(100% + env(safe-area-inset-top)); min-height: 100vh; }
+  /* body and #root stay at 100% of that taller page (global.css), so the inset is added once. */
+}
 /* The status bar is see-through (index.html), so keep content below the time and battery. */
 :root[data-theme='glass'] .app { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
 
