@@ -35,7 +35,15 @@
    status bar's height, which left an empty black strip under the tab bar. Add that height back
    (installed app only: in Safari the page must stay exactly the screen's height). */
 @media (display-mode: standalone) {
-  :root[data-theme='glass'] { height: calc(100% + env(safe-area-inset-top)); min-height: 100vh; }
+  /* First try (calc alone) still left the strip on his iPhone (screenshot, 8 Dec 2026), so take the
+     larger of the full screen height (100vh, which in an installed app includes the status bar)
+     and 100% + the status bar. */
+  :root[data-theme='glass'] {
+    height: calc(100% + env(safe-area-inset-top));
+    height: max(100vh, calc(100% + env(safe-area-inset-top)));
+    /* If iOS still leaves a gap, it shows this colour: the tab bar's, so the bar just looks taller. */
+    background: #121514;
+  }
   /* body and #root stay at 100% of that taller page (global.css), so the inset is added once. */
 }
 /* The status bar is see-through (index.html), so keep content below the time and battery. */

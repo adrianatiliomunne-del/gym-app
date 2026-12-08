@@ -46,6 +46,8 @@ function serviceWorker() {
 export default defineConfig({
   plugins: [react(), serviceWorker()],
   base: './',
+  // Shown at the bottom of Progress, so it's easy to tell which version the phone is running.
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
   test: {

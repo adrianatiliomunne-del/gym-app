@@ -18,6 +18,15 @@ createRoot(document.getElementById('root')).render(
 // Offline support (built app only; `npm run dev` has none, so edits show immediately).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    // When a new version has downloaded and takes over, reload once so it shows straight away
+    // (before: it showed only on the next launch). An open workout is saved, so nothing is lost.
+    const hadWorker = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadWorker || reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    });
     navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('Offline mode unavailable:', e));
   });
 }

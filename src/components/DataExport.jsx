@@ -18,6 +18,12 @@ const savedOn = (iso) => {
  * "Your data" (bottom of Progress): download everything as Excel (.xlsx) to look at, download a
  * full JSON backup, or restore one (hard rule 7: never lose data; always asks before replacing).
  */
+/* global __BUILD_TIME__ */
+// When this copy of the app was built, e.g. "Dec 8, 19:05". "dev" in npm run dev / tests.
+const VERSION = typeof __BUILD_TIME__ === 'string'
+  ? new Date(__BUILD_TIME__).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+  : 'dev';
+
 export default function DataExport({ db, onRestored }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -117,6 +123,7 @@ export default function DataExport({ db, onRestored }) {
       </button>
       <input ref={fileInput} type="file" accept=".json,application/json" onChange={onFile} hidden />
       {error && <p className="footnote error" role="alert">{error}</p>}
+      <p className="footnote app-version">Version {VERSION}</p>
     </div>
   );
 }
