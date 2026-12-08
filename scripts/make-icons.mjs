@@ -1,30 +1,12 @@
-// Draws the app icon (no image tools needed): logo F "Glass glow", Adrian's pick (8 Dec 2026) —
-// black tile with a soft mint glow from the top left, a white progress line rising to the right,
-// ending in a mint dot. Was an orange line on black (option D, 4 Dec 2026).
+// Draws the app icon (no image tools needed): logo A "Rising line" (8 Dec 2026) — a mint progress
+// line rising to the right on plain black, ending in a mint dot. The original icon, now in mint.
+// Adrian went back to it the same day: he didn't like the glow of logo F "Glass glow".
 // Run: node scripts/make-icons.mjs  →  public/icons/*.png and public/icons/icon.svg
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
 const MINT = [0x34, 0xe5, 0xa8];
-const TEAL = [40, 200, 200];
-const WHITE = [0xf5, 0xf5, 0xf5];
 const BLACK = [0x11, 0x11, 0x11];
-
-// The glow: like an SVG radial gradient centred at (30, 25), radius 80, over the black tile.
-// Stops: 0 → mint at 55 %, 0.6 → teal at 12 %, 1 → nothing.
-function background(x, y) {
-  const t = Math.min(1, Math.hypot(x - 30, y - 25) / 80);
-  let col, a;
-  if (t <= 0.6) {
-    const k = t / 0.6;
-    col = MINT.map((m, i) => m + (TEAL[i] - m) * k);
-    a = 0.55 + (0.12 - 0.55) * k;
-  } else {
-    col = TEAL;
-    a = 0.12 * (1 - (t - 0.6) / 0.4);
-  }
-  return BLACK.map((b, i) => b + (col[i] - b) * a);
-}
 
 // Shapes in a 0..100 square. Everything stays inside the central circle of radius 40, so the
 // same image is safe as an Android "maskable" icon and with iPhone's rounded corners.
@@ -41,9 +23,9 @@ const distToSegment = (px, py, [ax, ay], [bx, by]) => {
 function colourAt(x, y) {
   if (Math.hypot(x - DOT.x, y - DOT.y) <= DOT.r) return MINT;
   for (let i = 0; i < LINE.length - 1; i++) {
-    if (distToSegment(x, y, LINE[i], LINE[i + 1]) <= LINE_W / 2) return WHITE;
+    if (distToSegment(x, y, LINE[i], LINE[i + 1]) <= LINE_W / 2) return MINT;
   }
-  return background(x, y);
+  return BLACK;
 }
 
 function render(size, ss = 4) {
@@ -92,11 +74,8 @@ function png(size, rgb) {
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<defs><radialGradient id="g" cx="30%" cy="25%" r="80%"><stop offset="0" stop-color="#34E5A8" stop-opacity="0.55"/><stop offset="0.6" stop-color="#28C8C8" stop-opacity="0.12"/><stop offset="1" stop-color="#28C8C8" stop-opacity="0"/></radialGradient></defs>
 <rect width="100" height="100" rx="22" fill="#111111"/>
-<rect width="100" height="100" rx="22" fill="url(#g)"/>
-<rect x="1" y="1" width="98" height="98" rx="21" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-<polyline points="${LINE.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#F5F5F5" stroke-width="${LINE_W}" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="${LINE.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#34E5A8" stroke-width="${LINE_W}" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="${DOT.x}" cy="${DOT.y}" r="${DOT.r}" fill="#34E5A8"/>
 </svg>
 `;
