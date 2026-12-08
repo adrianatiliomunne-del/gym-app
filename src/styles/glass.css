@@ -41,8 +41,6 @@
   :root[data-theme='glass'] {
     height: calc(100% + env(safe-area-inset-top));
     height: max(100vh, calc(100% + env(safe-area-inset-top)));
-    /* If iOS still leaves a gap, it shows this colour: the tab bar's, so the bar just looks taller. */
-    background: #121514;
   }
   /* body and #root stay at 100% of that taller page (global.css), so the inset is added once. */
 }

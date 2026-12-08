@@ -50,8 +50,11 @@
 .chart-line { stroke-dasharray: 1; animation: draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .chart-point { transform-box: fill-box; transform-origin: center; animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.5s + var(--i, 0) * 40ms); }
 
-/* Glass look: the mint glow behind everything drifts slowly (one 24 s loop). */
-:root[data-theme='glass'] body { background: #0B0B0B; }
+/* Glass look: the mint glow behind everything drifts slowly (one 24 s loop).
+   The black goes on html, not body: if body had its own background it would paint over this
+   z-index -1 glow, and the app looks plain black (it did on his iPhone, 8 Dec 2026). */
+:root[data-theme='glass'] { background: #0B0B0B; }
+:root[data-theme='glass'] body { background: transparent; }
 :root[data-theme='glass'] body::before {
   content: '';
   position: fixed;
