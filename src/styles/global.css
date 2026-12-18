@@ -378,6 +378,10 @@ button { cursor: pointer; }
 .btn-secondary:disabled { opacity: 0.45; cursor: default; }
 .backup-age { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .backup-age.stale { color: var(--accent-text); } /* small accent text (SPEC §3) */
+.widget-sync, .widget-sync-form { display: flex; flex-direction: column; gap: 10px; }
+.widget-sync { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--hairline); }
+.widget-sync-title { margin: 0; font-size: 15px; font-weight: 700; }
+.widget-sync-note { overflow-wrap: anywhere; }
 .restore-btn { align-self: center; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Bottom sheet ---------- */

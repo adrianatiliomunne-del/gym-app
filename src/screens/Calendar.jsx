@@ -17,7 +17,7 @@ const longDate = (iso) => {
  * accent-coloured with the routine label, extra workouts white (glass) with "Ex", today outlined.
  * No weekly count, no streaks (hard rule 5). Tap a trained day to see its workout below.
  */
-export default function Calendar({ db, onToast }) {
+export default function Calendar({ db, onChanged, onToast }) {
   const today = toISODate();
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
@@ -60,6 +60,7 @@ export default function Calendar({ db, onToast }) {
     if (!window.confirm(`Delete ${nameOf(h)} from ${date}? This can't be undone.`)) return;
     try {
       await deleteSession(db, h.session.id);
+      onChanged?.();
       if (selectedItems.length <= 1) setSelected(null); // that day has no workout left
       setVersion((v) => v + 1);
     } catch (e) {
@@ -73,9 +74,10 @@ export default function Calendar({ db, onToast }) {
       const snap = await deleteSet(db, set.id);
       setVersion((v) => v + 1);
       if (!snap) return;
+      onChanged?.();
       onToast?.(snap.session ? 'Set and workout deleted' : 'Set deleted', {
         label: 'Undo',
-        run: () => undoDelete(db, snap).then(() => setVersion((v) => v + 1)).catch(setError),
+        run: () => undoDelete(db, snap).then(() => { setVersion((v) => v + 1); onChanged?.(); }).catch(setError),
       });
     } catch (e) {
       setError(e);

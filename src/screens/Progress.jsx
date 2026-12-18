@@ -17,7 +17,7 @@ const signed = (v) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${formatWeight(Math.
  * top set weight with change since the first session, the two-line chart, and the last session.
  * Same exercise on different days = one chart. No PR highlights (hard rule 5).
  */
-export default function Progress({ db, onRestored }) {
+export default function Progress({ db, onRestored, widgetSync }) {
   const [exercises, setExercises] = useState(null);
   const [selected, setSelected] = useState(null);
   const [view, setView] = useState(null);
@@ -128,7 +128,7 @@ export default function Progress({ db, onRestored }) {
           </>
         )}
 
-        <DataExport db={db} onRestored={onRestored} />
+        <DataExport db={db} onRestored={onRestored} widgetSync={widgetSync} />
       </div>
     </section>
   );

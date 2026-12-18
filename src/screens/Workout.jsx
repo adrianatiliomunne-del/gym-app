@@ -21,7 +21,7 @@ const formatDate = (iso) => {
  * With nothing open it shows previous workouts (new ones start from the Routines tab).
  * Typed numbers are stored in the draft on every change.
  */
-export default function Workout({ db, onSaved, onToast }) {
+export default function Workout({ db, onSaved, onChanged, onToast }) {
   const [loaded, setLoaded] = useState(false);
   const [routine, setRoutine] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -141,7 +141,7 @@ export default function Workout({ db, onSaved, onToast }) {
 
   if (error) return <section className="screen"><p className="placeholder">Something went wrong: {error.message}</p></section>;
   if (!loaded) return <section className="screen" aria-busy="true" />;
-  if (!draft) return <History db={db} onToast={onToast} />;
+  if (!draft) return <History db={db} onChanged={onChanged} onToast={onToast} />;
 
   const isExtra = draft.type === 'extra';
   const isPast = draft.date !== toISODate();

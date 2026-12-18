@@ -12,7 +12,7 @@ const formatDate = (iso, opts) => {
  * Workout tab when no workout is open: past workouts, newest first.
  * Tap one to see its sets. New workouts are started from the Routines tab.
  */
-export default function History({ db, onToast }) {
+export default function History({ db, onChanged, onToast }) {
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(null);
   const [error, setError] = useState(null);
@@ -34,6 +34,7 @@ export default function History({ db, onToast }) {
     if (!window.confirm(`Delete ${name} from ${date}? This can't be undone.`)) return;
     try {
       await deleteSession(db, session.id);
+      onChanged?.();
       setOpen(null);
       setVersion((v) => v + 1);
     } catch (e) {
@@ -47,9 +48,10 @@ export default function History({ db, onToast }) {
       const snap = await deleteSet(db, set.id);
       setVersion((v) => v + 1);
       if (!snap) return;
+      onChanged?.();
       onToast?.(snap.session ? 'Set and workout deleted' : 'Set deleted', {
         label: 'Undo',
-        run: () => undoDelete(db, snap).then(() => setVersion((v) => v + 1)).catch(setError),
+        run: () => undoDelete(db, snap).then(() => { setVersion((v) => v + 1); onChanged?.(); }).catch(setError),
       });
     } catch (e) {
       setError(e);

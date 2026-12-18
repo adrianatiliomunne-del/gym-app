@@ -5,6 +5,7 @@ import {
 import { backupAge } from '../lib/backupAge.js';
 import { saveBlob } from '../lib/download.js';
 import { toISODate } from '../lib/cycle.js';
+import WidgetSync from './WidgetSync.jsx';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const savedOn = (iso) => {
@@ -24,7 +25,7 @@ const VERSION = typeof __BUILD_TIME__ === 'string'
   ? new Date(__BUILD_TIME__).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
   : 'dev';
 
-export default function DataExport({ db, onRestored }) {
+export default function DataExport({ db, onRestored, widgetSync }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const fileInput = useRef(null);
@@ -123,6 +124,7 @@ export default function DataExport({ db, onRestored }) {
       </button>
       <input ref={fileInput} type="file" accept=".json,application/json" onChange={onFile} hidden />
       {error && <p className="footnote error" role="alert">{error}</p>}
+      {widgetSync && <WidgetSync sync={widgetSync} />}
       <p className="footnote app-version">Version {VERSION}</p>
     </div>
   );

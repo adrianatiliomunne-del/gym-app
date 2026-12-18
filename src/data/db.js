@@ -1,4 +1,5 @@
-// IndexedDB schema (SPEC.md section 5). One database on the phone, nothing on a server.
+// IndexedDB schema (SPEC.md section 5). One database on the phone, the source of truth.
+// Only the optional widget summary is ever sent anywhere (lib/widgetSync.js).
 import { openDB } from 'idb';
 
 export const DB_NAME = 'gym-app';
